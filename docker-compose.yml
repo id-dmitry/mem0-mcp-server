@@ -1,0 +1,16 @@
+services:
+  mem0-mcp:
+    build: .
+    image: mem0-mcp:local
+    container_name: mem0-mcp
+    restart: unless-stopped
+    environment:
+      - MEM0_API_URL=${MEM0_API_URL:-http://mem0:8080}
+      - MEM0_USER_ID=${MEM0_USER_ID:-user}
+      - PORT=${PORT:-8000}
+    networks:
+      - localai_default
+
+networks:
+  localai_default:
+    external: true
