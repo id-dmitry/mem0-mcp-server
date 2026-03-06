@@ -330,12 +330,8 @@ async def test_handle_sse(monkeypatch: pytest.MonkeyPatch) -> None:
     mock_run = AsyncMock()
     monkeypatch.setattr(srv.mcp, "run", mock_run)
 
-    mock_request = MagicMock()
-    mock_request.scope = {"type": "http"}
-    mock_request.receive = AsyncMock()
-    mock_request._send = AsyncMock()
-
-    await srv.handle_sse(mock_request)
+    # handle_sse is now a raw ASGI handler: (scope, receive, send)
+    await srv.handle_sse({"type": "http"}, AsyncMock(), AsyncMock())
 
     mock_run.assert_called_once_with(mock_read, mock_write, srv.mcp.create_initialization_options())
 

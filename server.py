@@ -172,10 +172,9 @@ async def _call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
     )
 
 
-async def handle_sse(request: Request) -> None:
-    async with sse.connect_sse(
-        request.scope, request.receive, request._send
-    ) as streams:
+async def handle_sse(scope: dict, receive: Any, send: Any) -> None:
+    """Raw ASGI handler — mounted via Mount to bypass Starlette's response wrapping."""
+    async with sse.connect_sse(scope, receive, send) as streams:
         await mcp.run(streams[0], streams[1], mcp.create_initialization_options())
 
 
@@ -191,7 +190,7 @@ async def health(request: Request) -> JSONResponse:
 
 app = Starlette(
     routes=[
-        Route("/sse", endpoint=handle_sse),
+        Mount("/sse", app=handle_sse),
         Route("/health", endpoint=health),
         Mount("/messages/", app=sse.handle_post_message),
     ]
