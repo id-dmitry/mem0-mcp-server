@@ -1,8 +1,16 @@
 # Changelog
 
-## [Unreleased] — 2026-03-07
+## [4da2050] — 2026-03-07
 
 ### Fixed
+
+**MCP POST запросы падали с 404 (неверный путь messages handler)**
+
+- **Проблема:** `SseServerTransport("/messages/")` препендит root_path mount-а (`/sse`)
+  к своему пути, в результате рекламирует клиенту endpoint `/sse/messages/?session_id=...`.
+  Но handler был смонтирован на `/messages/` — все POST запросы давали 404,
+  MCP инициализация никогда не завершалась.
+- **Исправление:** `Mount("/messages/", ...)` → `Mount("/sse/messages/", ...)` в server.py
 
 **SSE клиент не подключался (307 Temporary Redirect)**
 
