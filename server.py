@@ -193,8 +193,9 @@ app = Starlette(
         Mount("/sse", app=handle_sse),
         Route("/health", endpoint=health),
         Mount("/messages/", app=sse.handle_post_message),
-    ]
+    ],
 )
+app.router.redirect_slashes = False
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=PORT, log_level="info")
