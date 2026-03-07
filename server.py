@@ -192,7 +192,7 @@ app = Starlette(
     routes=[
         Mount("/sse", app=handle_sse),
         Route("/health", endpoint=health),
-        Mount("/messages/", app=sse.handle_post_message),
+        Mount("/sse/messages/", app=sse.handle_post_message),
     ],
 )
 app.router.redirect_slashes = False
