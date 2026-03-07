@@ -190,9 +190,9 @@ async def health(request: Request) -> JSONResponse:
 
 _starlette = Starlette(
     routes=[
+        Mount("/sse/messages/", app=sse.handle_post_message),
         Mount("/sse", app=handle_sse),
         Route("/health", endpoint=health),
-        Mount("/sse/messages/", app=sse.handle_post_message),
     ],
 )
 _starlette.router.redirect_slashes = False
