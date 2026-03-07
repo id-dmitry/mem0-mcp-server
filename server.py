@@ -188,14 +188,29 @@ async def health(request: Request) -> JSONResponse:
     return JSONResponse({"status": "ok", "mem0": mem0_status, "mem0_url": MEM0_API_URL})
 
 
-app = Starlette(
+_starlette = Starlette(
     routes=[
         Mount("/sse", app=handle_sse),
         Route("/health", endpoint=health),
         Mount("/sse/messages/", app=sse.handle_post_message),
     ],
 )
-app.router.redirect_slashes = False
+_starlette.router.redirect_slashes = False
+
+
+class _NormalizeSSEPath:
+    """Rewrite /sse → /sse/ so clients that strip trailing slashes still connect."""
+
+    def __init__(self, app: Any) -> None:
+        self.app = app
+
+    async def __call__(self, scope: dict, receive: Any, send: Any) -> None:
+        if scope.get("type") == "http" and scope.get("path") == "/sse":
+            scope = {**scope, "path": "/sse/", "raw_path": b"/sse/"}
+        await self.app(scope, receive, send)
+
+
+app = _NormalizeSSEPath(_starlette)
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=PORT, log_level="info")

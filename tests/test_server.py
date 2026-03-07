@@ -359,8 +359,6 @@ async def test_call_tool_handler() -> None:
 
 
 def test_main_entry_point(monkeypatch: pytest.MonkeyPatch) -> None:
-    from starlette.applications import Starlette
-
     mock_run = MagicMock()
     monkeypatch.setattr("uvicorn.run", mock_run)
 
@@ -368,5 +366,5 @@ def test_main_entry_point(monkeypatch: pytest.MonkeyPatch) -> None:
 
     mock_run.assert_called_once()
     args, kwargs = mock_run.call_args
-    assert isinstance(args[0], Starlette)
+    assert type(args[0]).__name__ == "_NormalizeSSEPath"
     assert kwargs == {"host": "0.0.0.0", "port": srv.PORT, "log_level": "info"}
